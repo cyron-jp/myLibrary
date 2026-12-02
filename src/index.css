@@ -2,21 +2,37 @@
 
 @theme {
   --color-cream: #faf6f0;
+  --color-paper: #fffdf9;
   --color-sand: #efe3d3;
   --color-tan: #d2b79a;
   --color-brown: #a47c5b;
+  --color-clay: #8a6f4e;
   --color-cocoa: #6f4e37;
   --color-ink: #2b2b2b;
+  --color-moss: #5f6f52;
   --color-rust: #b85c3f;
   --font-serif: "Lora", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
 }
 
-body { background: var(--color-cream); color: var(--color-ink); }
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: radial-gradient(900px 420px at 90% -5%, #efe3d3 0%, transparent 65%), var(--color-cream);
+  background-attachment: fixed;
+}
 h1, h2, h3 { font-family: var(--font-serif); }
 
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.45s ease both; }
+
 @layer components {
-  .btn { @apply rounded-lg bg-cocoa px-4 py-2 text-sm font-medium text-cream transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40; }
-  .btn-alt { @apply rounded-lg border border-tan px-4 py-2 text-sm font-medium text-cocoa transition hover:bg-sand; }
-  .input { @apply w-full rounded-lg border border-tan bg-white px-3 py-2 outline-none focus:border-cocoa; }
-  .card { @apply rounded-xl border border-sand bg-white p-4; }
+  .btn { @apply rounded-xl bg-cocoa px-4 py-2.5 text-sm font-semibold text-cream shadow-sm transition hover:bg-ink active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-alt { @apply rounded-xl border border-tan bg-paper px-4 py-2.5 text-sm font-semibold text-cocoa transition hover:bg-sand active:scale-[.98]; }
+  .input { @apply w-full rounded-xl border border-tan/70 bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-cocoa focus:ring-4 focus:ring-tan/30; }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-cocoa/80; }
+  .card { @apply rounded-2xl border border-sand bg-paper shadow-sm shadow-cocoa/5; }
+  .chip { @apply rounded-full border border-tan/70 bg-paper px-3.5 py-1.5 text-sm font-medium text-cocoa transition hover:bg-sand; }
+  .chip-on { @apply border-cocoa bg-cocoa text-cream hover:bg-cocoa; }
+  .notice { @apply rounded-xl border border-tan/60 bg-sand/70 px-4 py-3 text-sm text-cocoa; }
 }

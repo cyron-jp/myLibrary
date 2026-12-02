@@ -8,9 +8,10 @@ const api = axios.create({
 })
 
 // AXIOS: nilalagay dito yung token ng naka-login para alam ng backend kung sino at ano role mo
+// kung may sarili nang Authorization (gaya sa reset password), hindi na papalitan
 api.interceptors.request.use((c) => {
   const t = useAuth.getState().token
-  if (t) c.headers.Authorization = `Bearer ${t}`
+  if (t && !c.headers.Authorization) c.headers.Authorization = `Bearer ${t}`
   return c
 })
 
