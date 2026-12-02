@@ -8,6 +8,7 @@ create table profiles (
 create table books (
   id bigint generated always as identity primary key,
   title text not null, author text not null, category text not null,
+  description text not null default '', cover text,
   copies int not null check (copies > 0),
   available int not null check (available >= 0 and available <= copies)
 );
@@ -69,13 +70,18 @@ create policy "loans request" on loans for insert with check (user_id = auth.uid
 create policy "loans return" on loans for update using (user_id = auth.uid() and status = 'borrowed') with check (user_id = auth.uid() and status = 'returned');
 create policy "loans admin" on loans for update using (is_admin()) with check (is_admin());
 
+-- Storage para sa book covers (public para makita ng lahat, admin lang ang pwedeng mag-upload)
+insert into storage.buckets (id, name, public) values ('covers', 'covers', true) on conflict (id) do nothing;
+create policy "covers admin upload" on storage.objects for insert to authenticated with check (bucket_id = 'covers' and is_admin());
+create policy "covers admin delete" on storage.objects for delete to authenticated using (bucket_id = 'covers' and is_admin());
+
 -- Sample books
-insert into books (title, author, category, copies, available) values
-('Noli Me Tangere', 'Jose Rizal', 'Classic', 3, 3),
-('El Filibusterismo', 'Jose Rizal', 'Classic', 2, 2),
-('Clean Code', 'Robert C. Martin', 'Technology', 2, 2),
-('The Pragmatic Programmer', 'Andrew Hunt', 'Technology', 2, 2),
-('Atomic Habits', 'James Clear', 'Self-Help', 4, 4),
-('The Alchemist', 'Paulo Coelho', 'Fiction', 3, 3),
-('Sapiens', 'Yuval Noah Harari', 'History', 2, 2),
-('Florante at Laura', 'Francisco Balagtas', 'Classic', 2, 2);
+insert into books (title, author, category, copies, available, description) values
+('Noli Me Tangere', 'Jose Rizal', 'Classic', 3, 3, 'The landmark novel by Jose Rizal follows Crisostomo Ibarra as he returns home and confronts the abuses of colonial society.'),
+('El Filibusterismo', 'Jose Rizal', 'Classic', 2, 2, 'The darker sequel to Noli Me Tangere, a story of revenge and reform set years later under Spanish rule.'),
+('Clean Code', 'Robert C. Martin', 'Technology', 2, 2, 'A practical guide to writing readable, maintainable software, with many examples of turning messy code into clean code.'),
+('The Pragmatic Programmer', 'Andrew Hunt', 'Technology', 2, 2, 'Down-to-earth advice on the habits and mindset of a working developer, from debugging to staying adaptable.'),
+('Atomic Habits', 'James Clear', 'Self-Help', 4, 4, 'A guide to building good habits and breaking bad ones through small, consistent changes that add up over time.'),
+('The Alchemist', 'Paulo Coelho', 'Fiction', 3, 3, 'A shepherd boy named Santiago travels toward Egypt in search of treasure and learns to follow his personal legend.'),
+('Sapiens', 'Yuval Noah Harari', 'History', 2, 2, 'A sweeping history of humankind, from early humans to the modern world, and the ideas that shaped our societies.'),
+('Florante at Laura', 'Francisco Balagtas', 'Classic', 2, 2, 'A classic Filipino epic poem of love, loyalty, and justice, told through Florante, Laura, and Aladin.');
