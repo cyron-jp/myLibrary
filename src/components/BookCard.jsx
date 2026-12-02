@@ -1,17 +1,21 @@
-export default function BookCard({ b, onBorrow }) {
+import Cover from './Cover'
+
+export default function BookCard({ b, onOpen, onBorrow }) {
   return (
-    <div className="card flex flex-col justify-between">
-      <div>
-        <span className="rounded-full bg-sand px-2 py-0.5 text-xs text-cocoa">{b.category}</span>
-        <h3 className="mt-2 text-lg font-bold leading-snug">{b.title}</h3>
-        <p className="text-sm text-brown">{b.author}</p>
-      </div>
-      <div className="mt-4 flex items-center justify-between text-sm">
-        <span className={b.available ? 'text-emerald-700' : 'text-rust'}>
-          {b.available ? `${b.available} available` : 'Not available'}
+    <article className="group cursor-pointer" onClick={() => onOpen(b)}>
+      <div className="relative overflow-hidden rounded-xl shadow-md shadow-cocoa/20 transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl">
+        <Cover b={b} className="aspect-[2/3] w-full" />
+        <span className={`absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow ${b.available ? 'bg-white/95 text-moss' : 'bg-ink/85 text-cream'}`}>
+          {b.available ? `${b.available} available` : 'All borrowed'}
         </span>
-        {onBorrow && <button className="btn" disabled={!b.available} onClick={() => onBorrow(b.id)}>Borrow</button>}
       </div>
-    </div>
+      <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug transition group-hover:text-cocoa">{b.title}</h3>
+      <p className="text-sm text-brown">{b.author}</p>
+      {onBorrow && (
+        <button className="btn mt-2 w-full" disabled={!b.available} onClick={(e) => { e.stopPropagation(); onBorrow(b.id) }}>
+          {b.available ? 'Borrow' : 'Unavailable'}
+        </button>
+      )}
+    </article>
   )
 }

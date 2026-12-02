@@ -18,24 +18,28 @@ export default function Navbar() {
   const out = () => { logout(); setOpen(false); go('/') }
 
   return (
-    <header className="sticky top-0 z-10 border-b border-sand bg-cream/95 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between p-3">
-        <Link to="/" className="flex items-center gap-2 font-serif text-xl font-bold text-cocoa">
-          <img src="/logo.png" alt="MyLibrary logo" className="h-9 w-9" />
-          MyLibrary
+    <header className="sticky top-0 z-20 border-b border-sand/80 bg-cream/90 backdrop-blur-md">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <Link to="/" className="flex items-center gap-2.5">
+          <img src="/logo.png" alt="MyLibrary logo" className="h-10 w-10 rounded-xl shadow-sm" />
+          <span className="font-serif text-2xl font-bold tracking-tight text-cocoa">MyLibrary</span>
         </Link>
-        <button className="text-2xl md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">☰</button>
-        <div className={`${open ? 'flex' : 'hidden'} absolute left-0 top-full w-full flex-col gap-3 border-b border-sand bg-cream p-4 md:static md:flex md:w-auto md:flex-row md:items-center md:border-0 md:bg-transparent md:p-0`}>
+        <button className="grid h-10 w-10 place-items-center rounded-xl border border-tan/60 text-xl text-cocoa md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? '✕' : '☰'}</button>
+        <div className={`${open ? 'flex' : 'hidden'} rise absolute left-0 top-full w-full flex-col gap-1 border-b border-sand bg-cream p-4 shadow-lg md:static md:flex md:w-auto md:animate-none md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}>
           {links.map(([to, label]) => (
-            <NavLink key={to} to={to} onClick={() => setOpen(false)}
-              className={({ isActive }) => `py-1 ${isActive ? 'font-semibold text-cocoa underline underline-offset-8' : 'text-ink/70 hover:text-cocoa'}`}>
+            <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}
+              className={({ isActive }) => `rounded-full px-4 py-2 text-sm font-semibold transition ${isActive ? 'bg-cocoa text-cream' : 'text-ink/70 hover:bg-sand'}`}>
               {label}
             </NavLink>
           ))}
           {token ? (
-            <button className="btn-alt" onClick={out}>Log out</button>
+            <div className="mt-2 flex items-center gap-3 border-t border-sand pt-3 md:ml-2 md:mt-0 md:border-0 md:pt-0">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-tan font-bold text-cocoa">{(user?.name || '?')[0].toUpperCase()}</span>
+              <span className="text-sm font-medium md:hidden lg:inline">{user?.name || 'Reader'}</span>
+              <button className="btn-alt ml-auto" onClick={out}>Log out</button>
+            </div>
           ) : (
-            <Link to="/login" className="btn text-center" onClick={() => setOpen(false)}>Log in</Link>
+            <Link to="/login" className="btn mt-2 text-center md:ml-2 md:mt-0" onClick={() => setOpen(false)}>Log in</Link>
           )}
         </div>
       </nav>

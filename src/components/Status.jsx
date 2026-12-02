@@ -6,5 +6,5 @@ const color = {
 }
 
 export default function Status({ s }) {
-  return <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${color[s]}`}>{s}</span>
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${color[s]}`}>{s}</span>
 }
