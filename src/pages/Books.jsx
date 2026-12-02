@@ -1,48 +1,36 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import api, { errMsg } from '../api'
-import { useAuth } from '../authStore'
+import { useSearchParams } from 'react-router-dom'
 import { useBooks } from '../bookStore'
-import BookCard from '../components/BookCard'
+import useBorrow from '../useBorrow'
+import BookGrid from '../components/BookGrid'
+import BookModal from '../components/BookModal'
 
 export default function Books() {
-  const { books, fetchBooks } = useBooks()
-  const { token, user } = useAuth()
-  const go = useNavigate()
-  // REACT ROUTER: kinukuha yung ?q= galing sa search ng homepage
+  const { books, loading, fetchBooks } = useBooks()
+  const { msg, setMsg, borrow } = useBorrow()
+  // REACT ROUTER: kinukuha yung ?q= at ?cat= galing sa link ng homepage
   const [params] = useSearchParams()
-  // HOOKS (useState + useEffect): search, filter, message, at pag-load ng libro
+  // HOOKS (useState + useEffect): search, category filter, napiling libro, at pag-load ng libro
   const [q, setQ] = useState(params.get('q') || '')
-  const [cat, setCat] = useState('All')
-  const [msg, setMsg] = useState('')
+  const [cat, setCat] = useState(params.get('cat') || 'All')
+  const [sel, setSel] = useState(null)
   useEffect(() => { fetchBooks() }, [])
 
   const cats = ['All', ...new Set(books.map((b) => b.category))]
   const list = books.filter((b) => (cat === 'All' || b.category === cat) && `${b.title} ${b.author}`.toLowerCase().includes(q.toLowerCase()))
 
-  const borrow = async (id) => {
-    if (!token) return go('/login')
-    try {
-      // AXIOS: nagpapadala ng borrow request. Dito rin chine-check ng database kung may available pa
-      await api.post('/rest/v1/loans', { book_id: id })
-      setMsg('Request sent. Wait for the librarian to approve it in My Loans.')
-    } catch (e) { setMsg(errMsg(e)) }
-  }
-
   return (
-    <>
-      <h1 className="mb-4 text-3xl font-bold text-cocoa">Books</h1>
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <input className="input" placeholder="Search title or author" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input sm:w-48" value={cat} onChange={(e) => setCat(e.target.value)}>
-          {cats.map((c) => <option key={c}>{c}</option>)}
-        </select>
+    <div className="rise">
+      <h1 className="text-4xl font-bold text-cocoa">The shelves</h1>
+      <p className="mt-1 text-ink/60">Tap a book to see more, or borrow it right away.</p>
+      <input className="input mt-5" placeholder="Search by title or author" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2">
+        {cats.map((c) => <button key={c} className={`chip shrink-0 ${cat === c ? 'chip-on' : ''}`} onClick={() => setCat(c)}>{c}</button>)}
       </div>
-      {msg && <p className="mb-4 rounded-lg bg-sand p-3 text-sm text-cocoa">{msg}</p>}
-      {list.length === 0 && <p className="text-ink/60">No books found. Try a different search.</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {list.map((b) => <BookCard key={b.id} b={b} onBorrow={user?.role === 'admin' ? undefined : borrow} />)}
-      </div>
-    </>
+      <p className="mb-4 mt-2 text-sm text-ink/50">{loading ? 'Loading books...' : `${list.length} ${list.length === 1 ? 'book' : 'books'}`}</p>
+      {!sel && msg && <p className="notice mb-4">{msg}</p>}
+      <BookGrid list={list} loading={loading} onOpen={(b) => { setMsg(''); setSel(b) }} onBorrow={borrow} />
+      <BookModal b={sel} onClose={() => { setSel(null); setMsg('') }} onBorrow={borrow} notice={msg} />
+    </div>
   )
 }
