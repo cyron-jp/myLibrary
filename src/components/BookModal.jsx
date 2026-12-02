@@ -4,10 +4,10 @@ import Cover from './Cover'
 export default function BookModal({ b, onClose, onBorrow, notice }) {
   if (!b) return null
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
-      <div className="rise max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-paper shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="rise max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-paper shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="grid gap-6 p-5 sm:grid-cols-[270px_1fr] sm:p-8">
-          <Cover b={b} className="mx-auto aspect-[2/3] w-56 rounded-xl shadow-2xl shadow-cocoa/30 sm:w-full" />
+          <Cover b={b} className="mx-auto aspect-[2/3] w-40 rounded-xl shadow-2xl shadow-cocoa/30 sm:w-full" />
           <div className="flex flex-col">
             <div className="flex items-start justify-between gap-3">
               <span className="rounded-full bg-sand px-3 py-1 text-xs font-semibold text-cocoa">{b.category}</span>
